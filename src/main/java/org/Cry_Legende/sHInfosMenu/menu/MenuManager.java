@@ -135,6 +135,18 @@ public class MenuManager {
         }
     }
 
+    /** Nombre à la position donnée de « [sound] <son> [volume] [pitch] » ; 1 s'il manque ou s'il est illisible. */
+    private static float number(String[] parts, int index) {
+        if (index >= parts.length) {
+            return 1.0f;
+        }
+        try {
+            return Float.parseFloat(parts[index].replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return 1.0f;
+        }
+    }
+
     // Méthode pour exécuter les commandes (utilisée aussi par le Listener)
     public void executeCommand(Player viewer, OfflinePlayer target, String command) {
         command = parse(viewer, target, command);
@@ -146,9 +158,11 @@ public class MenuManager {
         } else if (command.equalsIgnoreCase("[close]")) {
             viewer.closeInventory();
         } else if (command.toLowerCase().startsWith("[sound] ")) {
-            Sound sound = sound(command.substring(8));
+            // [sound] <son> [volume] [pitch] : volume et pitch valent 1 s'ils sont absents
+            String[] parts = command.substring(8).trim().split("\\s+");
+            Sound sound = sound(parts[0]);
             if (sound != null) {
-                viewer.playSound(viewer.getLocation(), sound, 1.0f, 1.0f);
+                viewer.playSound(viewer.getLocation(), sound, number(parts, 1), number(parts, 2));
             } else {
                 plugin.getLogger().warning("Son invalide: " + command.substring(8));
             }

@@ -9,9 +9,9 @@ size: 27
 
 # Commandes à exécuter pour le joueur qui ouvre le menu, au moment de l'ouverture.
 # Supporte les placeholders du joueur cible.
-# Préfixes disponibles : [sound] <sound_name>
-open_commands:
-  - "[sound] UI_TOAST_IN"
+# Préfixes disponibles : [sound] <sound_name> [volume] [pitch] (volume et pitch valent 1 s'ils sont absents).
+# Ouvrir un menu par une commande ne fait aucun bruit : la liste reste vide.
+open_commands: []
 
 # Définition des items dans le menu.
 # Le nom de chaque item ('glass_pane', 'infos_player', etc.) est un identifiant interne.
@@ -98,6 +98,7 @@ items:
       - ""
       - "&7&o(( &f&oCliquez pour &6&oouvrir &7&o))"
     click_commands:
+      - "[sound] ITEM_BOOK_PAGE_TURN 0.8 1.0"
       - "[player] inv %player_name%"
       # - "[close]"
   'island_access':
@@ -112,5 +113,6 @@ items:
       - ''
       - "&7&o(( &f&oCliquez pour &e&omodifier ses permissions &7&o))"
     click_commands:
+      - "[sound] ITEM_BOOK_PAGE_TURN 0.8 1.0"
       - "[close]"
       - "[player] is permissions %player_name%"

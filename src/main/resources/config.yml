@@ -23,3 +23,12 @@ check-if-online: true
 blacklist:
   - "Steve"
   - "Alex"
+
+# Sons (charte des sons SkyHand). Chaque son : son (nom Bukkit ou clé du jeu), volume, pitch. Vide ou « none » = pas de son.
+# Ouvrir le menu ne fait aucun bruit. Les sons des boutons se règlent dans menu.yml, avec « [sound] <son> [volume] [pitch] ».
+sons:
+  # la commande /infos refuse d'ouvrir le menu (permission, joueur interdit, inconnu ou hors ligne)
+  refus:
+    son: "ENTITY_VILLAGER_NO"
+    volume: 0.6
+    pitch: 1.0

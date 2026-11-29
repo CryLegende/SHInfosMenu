@@ -11,6 +11,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -88,6 +89,11 @@ public final class SHInfosMenu extends JavaPlugin {
     @Override
     public FileConfiguration getConfig() {
         return settings != null ? settings : super.getConfig();
+    }
+
+    /** Joue au joueur un son de la section « sons » de config.yml. */
+    public void son(Player joueur, String cle) {
+        Sons.joue(joueur, getConfig(), cle);
     }
 
     public FileConfiguration getMenuConfig() {
