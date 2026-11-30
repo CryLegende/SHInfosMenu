@@ -21,7 +21,7 @@ Utilisé sur : **Opale**.
 ## Dépendances
 
 - Obligatoires : `PlaceholderAPI`
-- Optionnelle : `SHSkins` (tête du joueur avec son skin dans le menu, sinon tête sans texture : Steve ou Alex)
+- Optionnelles : `SHSkins` (tête du joueur avec son skin dans le menu, sinon tête sans texture : Steve ou Alex)
 
 ## Commandes
 
@@ -34,7 +34,7 @@ Utilisé sur : **Opale**.
 
 | Permission | Description | Par défaut |
 |---|---|---|
-| `shinfosmenu.use` | Ouvrir le menu avec `/infos` (accordée au groupe `default`) | `op` |
+| `shinfosmenu.use` | Ouvrir le menu avec `/infos` | `op` |
 | `shinfosmenu.admin` | Toutes les commandes d'administration (parent de la suivante) | `op` |
 | `shinfosmenu.admin.reload` | Recharger la configuration | `false` |
 
@@ -49,7 +49,7 @@ plugins/SHInfosMenu/
 └── <a href="src/main/resources/messages.yml">messages.yml</a>
 </pre>
 
-Au premier démarrage avec `messages.yml`, le fichier est créé à partir de la section `messages` de l'ancien `config.yml` (textes déjà en place), complétée par ceux du jar ; cette section n'est plus lue ensuite.
+Si `messages.yml` n'existe pas au démarrage, il est créé à partir de la section `messages` de `config.yml` quand elle existe (textes déjà en place), complétée par ceux du jar ; cette section n'est pas lue ensuite.
 
 ## Compilation
 
