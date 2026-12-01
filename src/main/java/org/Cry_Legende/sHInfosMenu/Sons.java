@@ -1,12 +1,11 @@
 package org.Cry_Legende.sHInfosMenu;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -63,17 +62,8 @@ final class Sons {
         if (connu != null) {
             return connu;
         }
-        Sound son = null;
-        if (brut.indexOf(':') >= 0 || brut.indexOf('.') >= 0) {
-            NamespacedKey cle = NamespacedKey.fromString(brut.toLowerCase(Locale.ROOT));
-            son = cle == null ? null : Registry.SOUND_EVENT.get(cle);
-        } else {
-            try {
-                son = (Sound) Sound.class.getField(brut.toUpperCase(Locale.ROOT)).get(null);
-            } catch (ReflectiveOperationException | ClassCastException e) {
-                son = null;
-            }
-        }
+        // Recherche silencieuse : l'appelant signale le son inconnu une seule fois
+        Sound son = NomsJeu.chercher(RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT), brut, null, null, "son");
         if (son != null) {
             CONNUS.put(brut, son);
         }

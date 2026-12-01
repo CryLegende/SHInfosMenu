@@ -114,12 +114,13 @@ public final class SHInfosMenu extends JavaPlugin {
 
     /**
      * Relit config.yml, menu.yml et messages.yml. Rien n'est remplacé tant que les trois fichiers ne sont pas lus sans
-     * erreur : sinon l'ancienne configuration reste en place.
+     * erreur : sinon l'ancienne configuration reste en place. config.yml et messages.yml reçoivent les options
+     * nouvelles du jar ; menu.yml (le contenu du menu) est lu tel quel.
      */
     public void loadFiles() throws ConfigException {
-        FileConfiguration newSettings = readYaml("config.yml");
+        FileConfiguration newSettings = completed("config.yml");
         FileConfiguration newMenu = readYaml("menu.yml");
-        FileConfiguration newMessages = readYaml("messages.yml");
+        FileConfiguration newMessages = completed("messages.yml");
         settings = newSettings;
         menuConfig = newMenu;
         messages = newMessages;
@@ -136,6 +137,18 @@ public final class SHInfosMenu extends JavaPlugin {
         }
         yaml.setDefaults(bundled(name));
         return yaml;
+    }
+
+    /** Fichier du dossier du plugin complété par les options nouvelles du jar, dont il garde les valeurs par défaut. */
+    private YamlConfiguration completed(String name) throws ConfigException {
+        try {
+            return FichierConfig.charger(this, name);
+        } catch (IOException | InvalidConfigurationException e) {
+            // FichierConfig nomme déjà le fichier dans les erreurs de syntaxe : le fichier est donné à part
+            Throwable source = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;
+            String reason = source.getMessage() == null ? source.toString() : source.getMessage().lines().findFirst().orElse("");
+            throw new ConfigException(name, reason);
+        }
     }
 
     private YamlConfiguration bundled(String name) {

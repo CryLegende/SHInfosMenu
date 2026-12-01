@@ -1,14 +1,16 @@
 package org.Cry_Legende.sHInfosMenu.menu;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import me.clip.placeholderapi.PlaceholderAPI;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.sHInfosMenu.NomsJeu;
 import org.Cry_Legende.sHInfosMenu.SHInfosMenu;
 import org.Cry_Legende.sHInfosMenu.utils.PlayerHeads;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -19,10 +21,16 @@ import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class MenuManager {
+
+    // Lecture des codes § du titre, la même que celle du serveur pour un titre en texte (hexadécimal §x§R§R§G§G§B§B compris)
+    private static final LegacyComponentSerializer TITRE = LegacyComponentSerializer.builder()
+        .character(LegacyComponentSerializer.SECTION_CHAR)
+        .hexColors()
+        .useUnusualXRepeatedCharacterHexFormat()
+        .build();
 
     private final SHInfosMenu plugin;
 
@@ -40,7 +48,7 @@ public class MenuManager {
         int size = menuConfig.getInt("size", 27);
 
         InfosHolder holder = new InfosHolder(target);
-        Inventory menu = Bukkit.createInventory(holder, size, title);
+        Inventory menu = Bukkit.createInventory(holder, size, TITRE.deserialize(title));
         holder.setInventory(menu);
 
         // Parcourir les items définis dans menu.yml
@@ -58,12 +66,12 @@ public class MenuManager {
                 PlayerHeads.apply(skullMeta, target.getUniqueId(), target.getName());
                 item.setItemMeta(skullMeta);
             } else {
-                try {
-                    item = new ItemStack(Material.valueOf(materialString.toUpperCase()));
-                } catch (IllegalArgumentException e) {
+                Material material = NomsJeu.materiau(materialString, null, null);
+                if (material == null) {
                     plugin.getLogger().warning("Matériau invalide '" + materialString + "' dans menu.yml pour l'item '" + key + "'. Utilisation de STONE par défaut.");
-                    item = new ItemStack(Material.STONE);
+                    material = Material.STONE;
                 }
+                item = new ItemStack(material);
             }
 
             ItemMeta meta = item.getItemMeta();
@@ -123,16 +131,8 @@ public class MenuManager {
     /** Son lu en config : ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup). */
     static Sound sound(String raw) {
         if (raw == null || raw.isBlank()) return null;
-        String s = raw.trim();
-        if (s.indexOf(':') >= 0 || s.indexOf('.') >= 0) {
-            NamespacedKey key = NamespacedKey.fromString(s.toLowerCase(Locale.ROOT));
-            return key == null ? null : Registry.SOUND_EVENT.get(key);
-        }
-        try {
-            return (Sound) Sound.class.getField(s.toUpperCase(Locale.ROOT)).get(null);
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            return null;
-        }
+        // Recherche silencieuse : l'appelant signale le son invalide
+        return NomsJeu.chercher(RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT), raw.trim(), null, null, "son");
     }
 
     /** Nombre à la position donnée de « [sound] <son> [volume] [pitch] » ; 1 s'il manque ou s'il est illisible. */
