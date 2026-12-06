@@ -1,7 +1,7 @@
 name: SHInfosMenu
 version: '${project.version}'
 main: org.Cry_Legende.sHInfosMenu.SHInfosMenu
-api-version: '1.20'
+api-version: '1.21'
 author: Cry_Legende
 description: Ouvre un menu d'informations sur un joueur.
 depend: [PlaceholderAPI]
