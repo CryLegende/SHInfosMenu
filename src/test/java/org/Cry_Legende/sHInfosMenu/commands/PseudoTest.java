@@ -17,13 +17,6 @@ class PseudoTest {
     }
 
     @Test
-    void unJoueurInvisibleCompteCommeHorsLigne() {
-        org.junit.jupiter.api.Assertions.assertFalse(InfosCommand.enLigne(true, true));
-        org.junit.jupiter.api.Assertions.assertTrue(InfosCommand.enLigne(true, false));
-        org.junit.jupiter.api.Assertions.assertFalse(InfosCommand.enLigne(false, false));
-    }
-
-    @Test
     void leConnectePasseDAbord() {
         assertEquals("Bob connecté", resoudre("BOB"));
     }

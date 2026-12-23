@@ -18,6 +18,9 @@
 # Si false, le menu s'ouvrira même pour les joueurs hors ligne (les placeholders fonctionneront quand même).
 check-if-online: true
 
+# Adresse du profil montrée avec la dernière visite d'un joueur absent (%target% : son pseudo). Vide : pas de lien.
+profile-url: "https://skyhand.fr/joueur/%target%"
+
 # Liste des joueurs pour qui la commande /infos ne fonctionnera pas.
 # Les noms sont sensibles à la casse.
 blacklist:

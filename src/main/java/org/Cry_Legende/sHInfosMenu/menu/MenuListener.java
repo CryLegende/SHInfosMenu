@@ -45,25 +45,12 @@ public class MenuListener implements Listener {
         OfflinePlayer target = holder.getTarget();
         FileConfiguration menuConfig = plugin.getMenuConfig();
 
-        // Retrouver l'item cliqué dans la config pour exécuter les commandes
-        for (String key : menuConfig.getConfigurationSection("items").getKeys(false)) {
-            String path = "items." + key;
-            boolean isCorrectSlot = false;
-
-            if (menuConfig.contains(path + ".slot") && menuConfig.getInt(path + ".slot") == clickedSlot) {
-                isCorrectSlot = true;
-            } else if (menuConfig.getIntegerList(path + ".slots").contains(clickedSlot)) {
-                isCorrectSlot = true;
-            }
-
-            if (isCorrectSlot) {
-                if (menuConfig.contains(path + ".click_commands")) {
-                    for (String command : menuConfig.getStringList(path + ".click_commands")) {
-                        plugin.getMenuManager().executeCommand(player, target, command);
-                    }
-                }
-                break; // On a trouvé l'item, on arrête la boucle
-            }
+        String key = holder.boutons().get(clickedSlot);
+        if (key == null) {
+            return;
+        }
+        for (String command : menuConfig.getStringList("items." + key + ".click_commands")) {
+            plugin.getMenuManager().executeCommand(player, target, command);
         }
     }
 

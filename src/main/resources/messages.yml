@@ -14,3 +14,19 @@ console-not-allowed: "&7&l« &c&lSH &8&l» &7Cette commande ne peut être exécu
 admin-usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shinfosmenu &7<&e%subcommands%&7>"
 reloaded: "&7&l« &a&lSH &8&l» &7Configuration de SHInfosMenu &arechargée &7(config.yml, menu.yml, messages.yml)."
 reload-failed: "&7&l« &c&lSH &8&l» &7Rechargement annulé : &c%file% &7est illisible (&c%error%&7). L'ancienne configuration est gardée."
+
+# /infos sur un joueur absent : sa dernière visite (%ago%, mots ci-dessous) et son profil (%url% : profile-url de config.yml).
+player-last-seen: "&7&l« &e&lSH &8&l» &e%target% &7n'est pas connecté. Dernière visite : &e%ago%&7."
+player-profile: "&7&l« &e&lSH &8&l» &7Son profil : &e%url%"
+ago:
+  now: "à l'instant"
+  minute: "il y a 1 minute"
+  minutes: "il y a %n% minutes"
+  hour: "il y a 1 heure"
+  hours: "il y a %n% heures"
+  day: "il y a 1 jour"
+  days: "il y a %n% jours"
+  month: "il y a 1 mois"
+  months: "il y a %n% mois"
+  year: "il y a 1 an"
+  years: "il y a %n% ans"

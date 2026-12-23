@@ -1,6 +1,9 @@
 package org.Cry_Legende.sHInfosMenu.commands;
 
 import java.util.function.Function;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.Cry_Legende.sHInfosMenu.SHInfosMenu;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -35,9 +38,24 @@ public class InfosCommand implements CommandExecutor {
         return joueur != null ? joueur : tape.apply(nom);
     }
 
-    /** Connecté aux yeux de l'appelant. */
-    static boolean enLigne(boolean connecte, boolean cache) {
-        return connecte && !cache;
+    /** Joueur absent : son menu quand « check-if-online » est coupé, sinon sa dernière visite et son profil. */
+    private void montrerAbsent(Player player, String tape, OfflinePlayer target, long vu) {
+        if (!plugin.getConfig().getBoolean("check-if-online")) {
+            plugin.getMenuManager().openMenu(player, target);
+            return;
+        }
+        String nom = target.getName() != null ? target.getName() : tape;
+        if (vu <= 0) {
+            player.sendMessage(plugin.message("player-offline", "%target%", nom));
+        } else {
+            player.sendMessage(plugin.message("player-last-seen", "%target%", nom, "%ago%",
+                    Anciennete.texte(System.currentTimeMillis() - vu, plugin::message)));
+        }
+        String url = plugin.getConfig().getString("profile-url", "").replace("%target%", nom);
+        if (!url.isEmpty()) {
+            Component ligne = LegacyComponentSerializer.legacySection().deserialize(plugin.message("player-profile", "%url%", url));
+            player.sendMessage(ligne.clickEvent(ClickEvent.openUrl(url)));
+        }
     }
 
     @Override
@@ -61,11 +79,6 @@ public class InfosCommand implements CommandExecutor {
         }
 
         String targetName = args[0];
-        OfflinePlayer target = joueur(targetName);
-        // Une cible connectée que l'appelant ne peut pas voir est traitée comme un joueur hors ligne
-        Player connecte = target.getPlayer();
-        boolean cache = connecte != null && !player.canSee(connecte);
-        boolean enLigne = enLigne(target.isOnline(), cache);
 
         // Vérifier si le joueur est dans la blacklist
         if (plugin.getConfig().getStringList("blacklist").stream().anyMatch(name -> name.equalsIgnoreCase(targetName))) {
@@ -74,22 +87,33 @@ public class InfosCommand implements CommandExecutor {
             return true;
         }
 
-        // Vérifier si le joueur a déjà joué sur le serveur
-        if (!target.hasPlayedBefore() && !target.isOnline() && !cache) {
-            player.sendMessage(plugin.message("player-not-found", "%target%", targetName));
-            plugin.son(player, "refus");
+        Player connecte = Bukkit.getPlayerExact(targetName);
+        if (connecte != null && player.canSee(connecte)) {
+            plugin.getMenuManager().openMenu(player, connecte);
             return true;
         }
-
-        // Vérifier si le joueur doit être en ligne
-        if (plugin.getConfig().getBoolean("check-if-online") && !enLigne) {
-            player.sendMessage(plugin.message("player-offline", "%target%", targetName));
-            plugin.son(player, "refus");
+        if (connecte != null) {
+            // Joueur caché : il se présente comme parti à l'heure de son arrivée, comme un joueur hors ligne
+            montrerAbsent(player, targetName, connecte, connecte.getLastLogin());
             return true;
         }
-
-        // Ouvrir le menu
-        plugin.getMenuManager().openMenu(player, target);
+        // Un joueur absent se lit sur le disque : hors du fil principal
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            OfflinePlayer target = joueur(targetName);
+            boolean connu = target.hasPlayedBefore();
+            long vu = connu ? target.getLastSeen() : 0;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+                if (!connu && !target.isOnline()) {
+                    player.sendMessage(plugin.message("player-not-found", "%target%", targetName));
+                    plugin.son(player, "refus");
+                    return;
+                }
+                montrerAbsent(player, targetName, target, vu);
+            });
+        });
         return true;
     }
 }

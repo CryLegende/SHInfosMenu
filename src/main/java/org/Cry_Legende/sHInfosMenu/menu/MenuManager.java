@@ -21,6 +21,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class MenuManager {
@@ -54,6 +55,10 @@ public class MenuManager {
         // Parcourir les items définis dans menu.yml
         for (String key : menuConfig.getConfigurationSection("items").getKeys(false)) {
             String path = "items." + key;
+
+            if (!montre(viewer, target, menuConfig.getStringList(path + ".show_if"))) {
+                continue;
+            }
 
             // Matériau
             String materialString = menuConfig.getString(path + ".material", "STONE");
@@ -100,11 +105,13 @@ public class MenuManager {
                 int slot = menuConfig.getInt(path + ".slot");
                 if (slot >= 0 && slot < size) {
                     menu.setItem(slot, item);
+                    holder.boutons().put(slot, key);
                 }
             } else if (menuConfig.contains(path + ".slots")) {
                 for (int slot : menuConfig.getIntegerList(path + ".slots")) {
                     if (slot >= 0 && slot < size) {
                         menu.setItem(slot, item);
+                        holder.boutons().put(slot, key);
                     }
                 }
             }
@@ -116,6 +123,21 @@ public class MenuManager {
         for (String cmd : menuConfig.getStringList("open_commands")) {
             executeCommand(viewer, target, cmd);
         }
+    }
+
+    /** Vrai si toutes les conditions « show_if » d'un bouton sont remplies ; sans condition, il est toujours montré. */
+    private static boolean montre(Player viewer, OfflinePlayer target, List<String> conditions) {
+        for (String condition : conditions) {
+            boolean oui = switch (condition.strip().toLowerCase(Locale.ROOT)) {
+                case "online" -> target.getPlayer() != null && viewer.canSee(target.getPlayer());
+                case "other" -> !viewer.getUniqueId().equals(target.getUniqueId());
+                default -> Condition.vraie(parse(viewer, target, condition));
+            };
+            if (!oui) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -153,6 +175,14 @@ public class MenuManager {
 
         if (command.startsWith("[player] ")) {
             viewer.performCommand(command.substring(9));
+        } else if (command.startsWith("[type] ")) {
+            // Comme si le joueur la tapait : les plugins qui lisent les commandes tapées (/is warps, ignore) la voient
+            String typed = command.substring(7).strip();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (viewer.isOnline()) {
+                    viewer.chat(typed.startsWith("/") ? typed : "/" + typed);
+                }
+            });
         } else if (command.startsWith("[console] ")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.substring(10));
         } else if (command.equalsIgnoreCase("[close]")) {

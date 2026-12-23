@@ -16,6 +16,10 @@
 
 Ouvre un menu d'informations sur un joueur.
 
+Depuis la fiche, on peut aussi le rejoindre (`/tpa`), voir ses warps (`/is warps`) ou le défier (`/duel`) : ces boutons
+sont dans `menu.yml`, avec une liste `show_if` qui les cache quand ils ne peuvent pas marcher (soi-même, joueur absent,
+île sans warp). Sur un joueur absent, `/infos` donne sa dernière visite et le lien de son profil.
+
 Utilisé sur : **Opale**.
 
 ## Dépendances

@@ -5,7 +5,7 @@
 menu_title: '&8&lMenu &8| Infos de %player_name%'
 
 # Taille de l'inventaire. Doit être un multiple de 9 (9, 18, 27, 36, 45, 54).
-size: 27
+size: 36
 
 # Commandes à exécuter pour le joueur qui ouvre le menu, au moment de l'ouverture.
 # Supporte les placeholders du joueur cible.
@@ -48,6 +48,15 @@ items:
       - 24
       - 25
       - 26
+      - 27
+      - 28
+      - 29
+      - 30
+      - 31
+      - 32
+      - 33
+      - 34
+      - 35
 
   'infos_player':
     # Matériau spécial : 'head-%player_name%' sera automatiquement remplacé par la tête du joueur cible.
@@ -116,3 +125,58 @@ items:
       - "[sound] ITEM_BOOK_PAGE_TURN 0.8 1.0"
       - "[close]"
       - "[player] is permissions %player_name%"
+
+  # Boutons qui agissent sur le joueur. « show_if » : le bouton n'est montré que si toutes les conditions sont remplies.
+  # « online » : la cible est connectée et visible ; « other » : ce n'est pas vous ; « valeur > nombre » avec des
+  # placeholders de la cible. « [type] commande » : le joueur la tape, comme au clavier.
+  'tpa_button':
+    material: ENDER_PEARL
+    slot: 21
+    show_if:
+      - online
+      - other
+    display_name: '&bRejoindre %player_name%'
+    lore:
+      - ''
+      - '&8&l« &7Demandez à vous &bt&belporter'
+      - '&7près de %vault_prefix%%player_name% &8&l»'
+      - ''
+      - "&7&o(( &f&oCliquez pour &b&oenvoyer une demande &7&o))"
+    click_commands:
+      - "[sound] UI_BUTTON_CLICK 0.25 1.0"
+      - "[close]"
+      - "[type] tpa %player_name%"
+
+  'warps_button':
+    material: COMPASS
+    slot: 22
+    show_if:
+      - "%superior_island_warps% > 0"
+    display_name: '&eWarps de %player_name%'
+    lore:
+      - ''
+      - '&8&l« &7Visitez les &ewarps'
+      - '&7de son île &8&l»'
+      - ''
+      - "&7&o(( &f&oCliquez pour &e&ovoir ses warps &7&o))"
+    click_commands:
+      - "[sound] ITEM_BOOK_PAGE_TURN 0.8 1.0"
+      - "[type] is warps %player_name%"
+
+  'duel_button':
+    material: TARGET
+    slot: 23
+    show_if:
+      - online
+      - other
+    display_name: '&cDéfier %player_name%'
+    lore:
+      - ''
+      - '&8&l« &7Proposez un &cduel'
+      - '&7à %vault_prefix%%player_name% &8&l»'
+      - ''
+      - "&7&o(( &f&oCliquez pour &c&ole défier &7&o))"
+    click_commands:
+      - "[sound] UI_BUTTON_CLICK 0.25 1.0"
+      - "[close]"
+      - "[type] duel %player_name%"
