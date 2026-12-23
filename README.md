@@ -30,6 +30,8 @@ Utilisé sur : **Opale**.
 | `/infos <joueur>` | — | Ouvre le menu d'informations pour un joueur. Joueurs seulement. | `shinfosmenu.use` |
 | `/shinfosmenu reload` | — | Recharge `config.yml`, `menu.yml` et `messages.yml`. Marche aussi depuis la console. | `shinfosmenu.admin.reload` |
 
+Les pseudos tapés sont reconnus sans tenir compte des majuscules (joueur connecté, ou déjà venu). Un joueur connecté que l'appelant ne peut pas voir (vanish) est traité comme un joueur hors ligne.
+
 ## Permissions
 
 | Permission | Description | Par défaut |

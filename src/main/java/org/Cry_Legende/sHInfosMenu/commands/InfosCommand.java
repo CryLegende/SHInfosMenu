@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHInfosMenu.commands;
 
+import java.util.function.Function;
 import org.Cry_Legende.sHInfosMenu.SHInfosMenu;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -15,6 +16,28 @@ public class InfosCommand implements CommandExecutor {
 
     public InfosCommand(SHInfosMenu plugin) {
         this.plugin = plugin;
+    }
+
+    /**
+     * Joueur désigné par un pseudo tapé. Les UUID hors ligne dépendent des majuscules : joueur connecté à ce nom, sinon
+     * joueur déjà venu (majuscules ignorées dans les deux cas), sinon le nom tel qu'il est tapé.
+     */
+    @SuppressWarnings("deprecation")
+    static OfflinePlayer joueur(String nom) {
+        return premier(nom, Bukkit::getPlayerExact, Bukkit::getOfflinePlayerIfCached, Bukkit::getOfflinePlayer);
+    }
+
+    /** Première source qui connaît le nom ; la dernière répond toujours. */
+    static <T> T premier(String nom, Function<String, ? extends T> connecte, Function<String, ? extends T> dejaVenu,
+                         Function<String, ? extends T> tape) {
+        T joueur = connecte.apply(nom);
+        if (joueur == null) joueur = dejaVenu.apply(nom);
+        return joueur != null ? joueur : tape.apply(nom);
+    }
+
+    /** Connecté aux yeux de l'appelant. */
+    static boolean enLigne(boolean connecte, boolean cache) {
+        return connecte && !cache;
     }
 
     @Override
@@ -38,7 +61,11 @@ public class InfosCommand implements CommandExecutor {
         }
 
         String targetName = args[0];
-        OfflinePlayer target = Bukkit.getOfflinePlayer(targetName);
+        OfflinePlayer target = joueur(targetName);
+        // Une cible connectée que l'appelant ne peut pas voir est traitée comme un joueur hors ligne
+        Player connecte = target.getPlayer();
+        boolean cache = connecte != null && !player.canSee(connecte);
+        boolean enLigne = enLigne(target.isOnline(), cache);
 
         // Vérifier si le joueur est dans la blacklist
         if (plugin.getConfig().getStringList("blacklist").stream().anyMatch(name -> name.equalsIgnoreCase(targetName))) {
@@ -48,14 +75,14 @@ public class InfosCommand implements CommandExecutor {
         }
 
         // Vérifier si le joueur a déjà joué sur le serveur
-        if (!target.hasPlayedBefore() && !target.isOnline()) {
+        if (!target.hasPlayedBefore() && !target.isOnline() && !cache) {
             player.sendMessage(plugin.message("player-not-found", "%target%", targetName));
             plugin.son(player, "refus");
             return true;
         }
 
         // Vérifier si le joueur doit être en ligne
-        if (plugin.getConfig().getBoolean("check-if-online") && !target.isOnline()) {
+        if (plugin.getConfig().getBoolean("check-if-online") && !enLigne) {
             player.sendMessage(plugin.message("player-offline", "%target%", targetName));
             plugin.son(player, "refus");
             return true;
