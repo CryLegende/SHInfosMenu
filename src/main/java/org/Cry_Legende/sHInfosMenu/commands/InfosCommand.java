@@ -93,8 +93,9 @@ public class InfosCommand implements CommandExecutor {
             return true;
         }
         if (connecte != null) {
-            // Joueur caché : il se présente comme parti à l'heure de son arrivée, comme un joueur hors ligne
-            montrerAbsent(player, targetName, connecte, connecte.getLastLogin());
+            // Joueur caché : il se présente comme un absent, à la date de sa visite d'avant (getLastPlayed d'un connecté). La date
+            // de son arrivée d'aujourd'hui dirait qu'il est là
+            montrerAbsent(player, targetName, connecte, connecte.getLastPlayed());
             return true;
         }
         // Un joueur absent se lit sur le disque : hors du fil principal
