@@ -2,6 +2,7 @@ package org.Cry_Legende.sHInfosMenu;
 
 import org.Cry_Legende.sHInfosMenu.commands.AdminCommand;
 import org.Cry_Legende.sHInfosMenu.commands.InfosCommand;
+import org.Cry_Legende.sHInfosMenu.menu.InfosHolder;
 import org.Cry_Legende.sHInfosMenu.menu.MenuListener;
 import org.Cry_Legende.sHInfosMenu.menu.MenuManager;
 import org.Cry_Legende.socle.FichierConfig;
@@ -80,8 +81,14 @@ public final class SHInfosMenu extends JavaPlugin {
 
     }
 
+    /** Sans le plugin, plus rien ne protège les objets d'un menu resté ouvert : un joueur pourrait les prendre. */
     @Override
     public void onDisable() {
+        for (Player joueur : Bukkit.getOnlinePlayers()) {
+            if (joueur.getOpenInventory().getTopInventory().getHolder(false) instanceof InfosHolder) {
+                joueur.closeInventory();
+            }
+        }
     }
 
     public MenuManager getMenuManager() {
