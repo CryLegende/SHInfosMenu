@@ -4,7 +4,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.Cry_Legende.sHInfosMenu.NomsJeu;
+import org.Cry_Legende.socle.NomsJeu;
 import org.Cry_Legende.sHInfosMenu.SHInfosMenu;
 import org.Cry_Legende.sHInfosMenu.utils.PlayerHeads;
 import org.bukkit.Bukkit;

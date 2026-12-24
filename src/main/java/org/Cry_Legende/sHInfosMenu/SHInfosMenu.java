@@ -4,6 +4,8 @@ import org.Cry_Legende.sHInfosMenu.commands.AdminCommand;
 import org.Cry_Legende.sHInfosMenu.commands.InfosCommand;
 import org.Cry_Legende.sHInfosMenu.menu.MenuListener;
 import org.Cry_Legende.sHInfosMenu.menu.MenuManager;
+import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.PluginCommand;
@@ -43,6 +45,7 @@ public final class SHInfosMenu extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        Socle.demarrer(this);
         // Vérification de la présence de PlaceholderAPI
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
             getLogger().severe("PlaceholderAPI n'a pas été trouvé. Le plugin SHInfosMenu va se désactiver.");
