@@ -3,8 +3,8 @@ package org.Cry_Legende.sHInfosMenu.commands;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.Cry_Legende.sHInfosMenu.SHInfosMenu;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -53,19 +53,17 @@ public class InfosCommand implements CommandExecutor {
         }
         String url = plugin.getConfig().getString("profile-url", "").replace("%target%", nom);
         if (!url.isEmpty()) {
-            Component ligne = LegacyComponentSerializer.legacySection().deserialize(plugin.message("player-profile", "%url%", url));
+            Component ligne = Couleurs.composant(plugin.message("player-profile", "%url%", url));
             player.sendMessage(ligne.clickEvent(ClickEvent.openUrl(url)));
         }
     }
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage(plugin.message("console-not-allowed"));
             return true;
         }
-
-        Player player = (Player) sender;
 
         if (!player.hasPermission("shinfosmenu.use")) {
             player.sendMessage(plugin.message("no-permission"));
@@ -104,7 +102,7 @@ public class InfosCommand implements CommandExecutor {
             boolean connu = target.hasPlayedBefore();
             long vu = connu ? target.getLastSeen() : 0;
             Bukkit.getScheduler().runTask(plugin, () -> {
-                if (!player.isOnline()) {
+                if (Bukkit.getPlayer(player.getUniqueId()) != player) {
                     return;
                 }
                 if (!connu && !target.isOnline()) {

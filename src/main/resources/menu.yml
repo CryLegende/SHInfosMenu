@@ -4,25 +4,21 @@
 # Titre du menu. Supporte les placeholders du joueur cible.
 menu_title: '&8&lMenu &8| Infos de %player_name%'
 
-# Taille de l'inventaire. Doit être un multiple de 9 (9, 18, 27, 36, 45, 54).
+# Nombre de cases du menu : 9, 18, 27, 36, 45 ou 54.
 size: 36
 
-# Commandes à exécuter pour le joueur qui ouvre le menu, au moment de l'ouverture.
-# Supporte les placeholders du joueur cible.
-# Préfixes disponibles : [sound] <sound_name> [volume] [pitch] (volume et pitch valent 1 s'ils sont absents).
+# Lignes lancées à l'ouverture du menu, écrites comme les click_commands d'un bouton (« - "[sound] <son> [volume] [pitch]" »).
 # Ouvrir un menu par une commande ne fait aucun bruit : la liste reste vide.
-open_commands: []
+open_commands:
 
-# Définition des items dans le menu.
-# Le nom de chaque item ('glass_pane', 'infos_player', etc.) est un identifiant interne.
+# Les objets du menu. Le nom de chacun ('glass_pane', 'infos_player'…) ne sert qu'à le reconnaître ici. Un objet retiré de ce fichier
+# ne revient jamais tout seul.
 items:
   'glass_pane':
     material: BLACK_STAINED_GLASS_PANE
-    # Le nom peut être vide
+    # Le nom et la description (lore) peuvent manquer.
     display_name: '&r'
-    # La lore peut être vide
-    lore: []
-    # Liste des slots où cet item doit apparaître.
+    # Les cases où le mettre. Pour une seule case : « slot: 11 ».
     slots:
       - 0
       - 1

@@ -58,7 +58,7 @@ plugins/SHInfosMenu/
 └── <a href="src/main/resources/messages.yml">messages.yml</a>
 </pre>
 
-Si `messages.yml` n'existe pas au démarrage, il est créé à partir de la section `messages` de `config.yml` quand elle existe (textes déjà en place), complétée par ceux du jar ; cette section n'est pas lue ensuite.
+Les options nouvelles du jar sont ajoutées seules aux trois fichiers, sauf dans `items` de `menu.yml` : les boutons sont ceux du serveur. Un fichier illisible annule un rechargement ; au démarrage, celui du jar le remplace jusqu'à sa correction.
 
 ## Compilation
 

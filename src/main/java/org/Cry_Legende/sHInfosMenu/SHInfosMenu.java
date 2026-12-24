@@ -5,25 +5,25 @@ import org.Cry_Legende.sHInfosMenu.commands.InfosCommand;
 import org.Cry_Legende.sHInfosMenu.menu.InfosHolder;
 import org.Cry_Legende.sHInfosMenu.menu.MenuListener;
 import org.Cry_Legende.sHInfosMenu.menu.MenuManager;
+import org.Cry_Legende.socle.Couleurs;
 import org.Cry_Legende.socle.FichierConfig;
 import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 public final class SHInfosMenu extends JavaPlugin {
+
+    /** Les boutons sont ceux du serveur : un bouton retiré, ou une ligne retirée d'un bouton, ne revient pas du jar. */
+    private static final String CONTENU_MENU = "items";
 
     private MenuManager menuManager;
     private FileConfiguration settings;
@@ -47,25 +47,9 @@ public final class SHInfosMenu extends JavaPlugin {
     @Override
     public void onEnable() {
         Socle.demarrer(this);
-        // Vérification de la présence de PlaceholderAPI
-        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") == null) {
-            getLogger().severe("PlaceholderAPI n'a pas été trouvé. Le plugin SHInfosMenu va se désactiver.");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
-
-        // Chargement des configurations
-        saveDefaultConfig();
-        saveResourceIfAbsent("menu.yml");
-        saveMessagesIfAbsent();
-        try {
-            loadFiles();
-        } catch (ConfigException e) {
-            getLogger().severe("Fichier " + e.getFile() + " illisible, valeurs du jar utilisées : " + e.getMessage());
-            settings = bundled("config.yml");
-            menuConfig = bundled("menu.yml");
-            messages = bundled("messages.yml");
-        }
+        settings = readOrBundled("config.yml");
+        menuConfig = readOrBundled("menu.yml", CONTENU_MENU);
+        messages = readOrBundled("messages.yml");
 
         this.menuManager = new MenuManager(this);
 
@@ -78,7 +62,6 @@ public final class SHInfosMenu extends JavaPlugin {
             admin.setTabCompleter(executor);
         }
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
-
     }
 
     /** Sans le plugin, plus rien ne protège les objets d'un menu resté ouvert : un joueur pourrait les prendre. */
@@ -103,7 +86,7 @@ public final class SHInfosMenu extends JavaPlugin {
 
     /** Joue au joueur un son de la section « sons » de config.yml. */
     public void son(Player joueur, String cle) {
-        Sons.joue(joueur, getConfig(), cle);
+        Sons.joue(joueur, getConfig(), cle, getLogger());
     }
 
     public FileConfiguration getMenuConfig() {
@@ -112,96 +95,46 @@ public final class SHInfosMenu extends JavaPlugin {
 
     /** Texte de messages.yml, couleurs appliquées ; les paires de remplacements sont (placeholder, valeur). */
     public String message(String key, String... replacements) {
-        String text = messages == null ? null : messages.getString(key);
+        String text = messages.getString(key);
         if (text == null) {
-            return ChatColor.RED + "Message manquant : " + key;
+            return key;
         }
         for (int i = 0; i + 1 < replacements.length; i += 2) {
             text = text.replace(replacements[i], replacements[i + 1]);
         }
-        return ChatColor.translateAlternateColorCodes('&', text);
+        return Couleurs.codes(text);
     }
 
     /**
-     * Relit config.yml, menu.yml et messages.yml. Rien n'est remplacé tant que les trois fichiers ne sont pas lus sans
-     * erreur : sinon l'ancienne configuration reste en place. config.yml et messages.yml reçoivent les options
-     * nouvelles du jar ; menu.yml (le contenu du menu) est lu tel quel.
+     * Relit config.yml, menu.yml et messages.yml, complétés des options nouvelles du jar. Rien n'est remplacé tant que les trois ne
+     * sont pas lus sans erreur : sinon l'ancienne configuration reste en place.
      */
     public void loadFiles() throws ConfigException {
-        FileConfiguration newSettings = completed("config.yml");
-        FileConfiguration newMenu = readYaml("menu.yml");
-        FileConfiguration newMessages = completed("messages.yml");
+        FileConfiguration newSettings = read("config.yml");
+        FileConfiguration newMenu = read("menu.yml", CONTENU_MENU);
+        FileConfiguration newMessages = read("messages.yml");
         settings = newSettings;
         menuConfig = newMenu;
         messages = newMessages;
     }
 
-    /** Fichier du dossier du plugin lu strictement (erreur de syntaxe signalée), complété par les valeurs du jar. */
-    private YamlConfiguration readYaml(String name) throws ConfigException {
-        YamlConfiguration yaml = new YamlConfiguration();
+    private YamlConfiguration read(String name, String... contents) throws ConfigException {
         try {
-            yaml.load(new File(getDataFolder(), name));
-        } catch (IOException | InvalidConfigurationException e) {
-            String reason = e.getMessage() == null ? e.toString() : e.getMessage().lines().findFirst().orElse("");
-            throw new ConfigException(name, reason);
-        }
-        yaml.setDefaults(bundled(name));
-        return yaml;
-    }
-
-    /** Fichier du dossier du plugin complété par les options nouvelles du jar, dont il garde les valeurs par défaut. */
-    private YamlConfiguration completed(String name) throws ConfigException {
-        try {
-            return FichierConfig.charger(this, name);
+            return FichierConfig.charger(this, name, contents);
         } catch (IOException | InvalidConfigurationException e) {
             // FichierConfig nomme déjà le fichier dans les erreurs de syntaxe : le fichier est donné à part
             Throwable source = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;
-            String reason = source.getMessage() == null ? source.toString() : source.getMessage().lines().findFirst().orElse("");
-            throw new ConfigException(name, reason);
+            throw new ConfigException(name, String.valueOf(source.getMessage()));
         }
     }
 
-    private YamlConfiguration bundled(String name) {
-        try (InputStream in = getResource(name)) {
-            return in == null ? new YamlConfiguration()
-                : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            return new YamlConfiguration();
-        }
-    }
-
-    private void saveResourceIfAbsent(String name) {
-        if (!new File(getDataFolder(), name).exists()) {
-            saveResource(name, false);
-        }
-    }
-
-    /**
-     * Premier démarrage avec ce fichier : messages.yml est créé à partir de la section messages de config.yml
-     * (textes déjà en place), complétée par les textes du jar. La section de config.yml n'est plus lue ensuite.
-     */
-    private void saveMessagesIfAbsent() {
-        File file = new File(getDataFolder(), "messages.yml");
-        if (file.exists()) {
-            return;
-        }
-        saveResource("messages.yml", false);
-        ConfigurationSection old = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "config.yml"))
-            .getConfigurationSection("messages");
-        if (old == null) {
-            return;
-        }
-        YamlConfiguration created = YamlConfiguration.loadConfiguration(file);
-        for (String key : old.getKeys(false)) {
-            if (old.isString(key)) {
-                created.set(key, old.getString(key));
-            }
-        }
+    /** Au démarrage, un fichier illisible laisse la place à celui du jar, le temps qu'il soit corrigé ; les autres sont gardés. */
+    private YamlConfiguration readOrBundled(String name, String... contents) {
         try {
-            created.save(file);
-            getLogger().info("Messages repris de config.yml dans messages.yml (la section messages de config.yml ne sert plus).");
-        } catch (IOException e) {
-            getLogger().warning("messages.yml non écrit : " + e.getMessage());
+            return read(name, contents);
+        } catch (ConfigException e) {
+            getLogger().severe("Fichier " + name + " illisible, valeurs du jar utilisées : " + e.getMessage());
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(name), StandardCharsets.UTF_8));
         }
     }
 }

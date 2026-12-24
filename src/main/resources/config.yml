@@ -14,15 +14,14 @@
 #   shinfosmenu.admin          Toutes les commandes d'administration (op par défaut).
 #   shinfosmenu.admin.reload   /shinfosmenu reload
 
-# Doit-on vérifier si le joueur est en ligne pour ouvrir le menu ?
-# Si false, le menu s'ouvrira même pour les joueurs hors ligne (les placeholders fonctionneront quand même).
+# true : /infos sur un joueur absent donne sa dernière visite et le lien de son profil, sans ouvrir la fiche.
+# false : la fiche s'ouvre aussi pour un joueur absent (une valeur qu'un autre plugin ne connaît que pour un joueur connecté reste vide).
 check-if-online: true
 
 # Adresse du profil montrée avec la dernière visite d'un joueur absent (%target% : son pseudo). Vide : pas de lien.
 profile-url: "https://skyhand.fr/joueur/%target%"
 
-# Liste des joueurs pour qui la commande /infos ne fonctionnera pas.
-# Les noms sont sensibles à la casse.
+# Pseudos dont /infos n'ouvre jamais la fiche. Les majuscules sont ignorées.
 blacklist:
   - "Steve"
   - "Alex"
