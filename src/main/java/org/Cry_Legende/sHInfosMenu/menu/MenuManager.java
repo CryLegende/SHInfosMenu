@@ -1,10 +1,10 @@
 package org.Cry_Legende.sHInfosMenu.menu;
 
-import me.clip.placeholderapi.PlaceholderAPI;
 import org.Cry_Legende.sHInfosMenu.SHInfosMenu;
 import org.Cry_Legende.sHInfosMenu.utils.PlayerHeads;
 import org.Cry_Legende.socle.Couleurs;
 import org.Cry_Legende.socle.NomsJeu;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -156,7 +156,7 @@ public class MenuManager {
      */
     static String parse(Player viewer, OfflinePlayer target, String text) {
         if (text == null) return null;
-        return PlaceholderAPI.setPlaceholders(target, viewer == null ? text : text.replace("%viewer%", viewer.getName()));
+        return Variables.remplacer(target, viewer == null ? text : text.replace("%viewer%", viewer.getName()));
     }
 
     /** Nombre à la position donnée de « [sound] <son> [volume] [pitch] » ; 1 s'il manque ou s'il est illisible. */
