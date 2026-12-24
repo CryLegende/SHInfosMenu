@@ -20,12 +20,15 @@ Depuis la fiche, on peut aussi le rejoindre (`/tpa`), voir ses warps (`/is warps
 sont dans `menu.yml`, avec une liste `show_if` qui les cache quand ils ne peuvent pas marcher (soi-même, joueur absent,
 île sans warp). Sur un joueur absent, `/infos` donne sa dernière visite et le lien de son profil.
 
+Deux autres boutons servent aussi sur un joueur absent : l'ignorer (`/ignore`, rouge : non ignoré, vert : ignoré ; le même
+clic bascule) et le signaler au staff (`/signaler`). Aucun n'est montré sur sa propre fiche.
+
 Utilisé sur : **Opale**.
 
 ## Dépendances
 
 - Obligatoires : `PlaceholderAPI`
-- Optionnelles : `SHSkins` (tête du joueur avec son skin dans le menu, sinon tête sans texture : Steve ou Alex)
+- Optionnelles : `SHIgnore` (bouton Ignorer), `SHSkins` (tête du joueur avec son skin dans le menu, sinon tête sans texture : Steve ou Alex)
 
 ## Commandes
 

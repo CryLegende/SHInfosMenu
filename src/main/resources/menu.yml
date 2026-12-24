@@ -131,7 +131,7 @@ items:
   # placeholders de la cible. « [type] commande » : le joueur la tape, comme au clavier.
   'tpa_button':
     material: ENDER_PEARL
-    slot: 21
+    slot: 20
     show_if:
       - online
       - other
@@ -165,7 +165,7 @@ items:
 
   'duel_button':
     material: TARGET
-    slot: 23
+    slot: 21
     show_if:
       - online
       - other
@@ -180,3 +180,59 @@ items:
       - "[sound] UI_BUTTON_CLICK 0.25 1.0"
       - "[close]"
       - "[type] duel %player_name%"
+
+  # Ignorer : la couleur dit l'état, deux boutons sur la même case. « ignored » / « not_ignored » : vous ignorez déjà ce
+  # joueur, ou non (avec SHIgnore). « [refresh-ignore] » met le bouton à jour ; si rien n'a changé (membre du staff,
+  # liste pleine), le menu se ferme pour que la raison se lise dans le chat.
+  'ignore_button':
+    material: RED_DYE
+    slot: 23
+    show_if:
+      - other
+      - not_ignored
+    display_name: '&cIgnorer %player_name%'
+    lore:
+      - ''
+      - '&8&l« &7Ne recevez plus ses &cmessages'
+      - '&7ni ses &cdemandes &8&l»'
+      - ''
+      - '&c&lNON IGNORÉ'
+      - "&7&o(( &a&oCliquez pour l'ignorer &8&o))"
+    click_commands:
+      - "[type] ignore %player_name%"
+      - "[refresh-ignore]"
+
+  'unignore_button':
+    material: LIME_DYE
+    slot: 23
+    show_if:
+      - other
+      - ignored
+    display_name: '&a%player_name% est ignoré'
+    lore:
+      - ''
+      - '&8&l« &7Ses &amessages &7et ses &ademandes'
+      - '&7ne vous arrivent plus &8&l»'
+      - ''
+      - '&a&lIGNORÉ'
+      - "&7&o(( &c&oCliquez pour ne plus l'ignorer &8&o))"
+    click_commands:
+      - "[type] ignore %player_name%"
+      - "[refresh-ignore]"
+
+  'report_button':
+    material: WRITABLE_BOOK
+    slot: 24
+    show_if:
+      - other
+    display_name: '&6Signaler %player_name%'
+    lore:
+      - ''
+      - '&8&l« &7Prévenez le &6staff'
+      - '&7d''un problème avec ce joueur &8&l»'
+      - ''
+      - "&7&o(( &f&oCliquez pour &6&ole signaler &7&o))"
+    click_commands:
+      - "[sound] UI_BUTTON_CLICK 0.25 1.0"
+      - "[close]"
+      - "[type] signaler %player_name%"

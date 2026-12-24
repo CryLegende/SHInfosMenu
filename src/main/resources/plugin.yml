@@ -7,6 +7,7 @@ description: Ouvre un menu d'informations sur un joueur.
 depend: [PlaceholderAPI]
 softdepend:
   - SHSkins
+  - SHIgnore
 
 commands:
   infos:

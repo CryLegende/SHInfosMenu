@@ -51,6 +51,23 @@ public class MenuManager {
         InfosHolder holder = new InfosHolder(target);
         Inventory menu = Bukkit.createInventory(holder, size, TITRE.deserialize(title));
         holder.setInventory(menu);
+        fill(viewer, target, holder);
+
+        viewer.openInventory(menu);
+
+        // Exécuter les commandes d'ouverture
+        for (String cmd : menuConfig.getStringList("open_commands")) {
+            executeCommand(viewer, target, cmd);
+        }
+    }
+
+    /** Pose les boutons dans le menu ; rappelé sur un menu ouvert, il le met à jour sans le rouvrir. */
+    private void fill(Player viewer, OfflinePlayer target, InfosHolder holder) {
+        FileConfiguration menuConfig = plugin.getMenuConfig();
+        Inventory menu = holder.getInventory();
+        int size = menu.getSize();
+        menu.clear();
+        holder.boutons().clear();
 
         // Parcourir les items définis dans menu.yml
         for (String key : menuConfig.getConfigurationSection("items").getKeys(false)) {
@@ -116,13 +133,25 @@ public class MenuManager {
                 }
             }
         }
+    }
 
-        viewer.openInventory(menu);
-
-        // Exécuter les commandes d'ouverture
-        for (String cmd : menuConfig.getStringList("open_commands")) {
-            executeCommand(viewer, target, cmd);
-        }
+    /**
+     * Après « /ignore » : le bouton prend son nouvel état. S'il n'a pas changé (membre du staff, liste pleine), le menu
+     * se ferme pour que la raison se lise dans le chat.
+     */
+    private void refreshAfterIgnore(Player viewer, OfflinePlayer target) {
+        Boolean before = Ignores.ignore(viewer.getUniqueId(), target.getUniqueId());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!(viewer.getOpenInventory().getTopInventory().getHolder(false) instanceof InfosHolder holder)
+                || !holder.getTarget().getUniqueId().equals(target.getUniqueId())) {
+                return;
+            }
+            if (java.util.Objects.equals(before, Ignores.ignore(viewer.getUniqueId(), target.getUniqueId()))) {
+                viewer.closeInventory();
+            } else {
+                fill(viewer, target, holder);
+            }
+        }, 3L);
     }
 
     /** Vrai si toutes les conditions « show_if » d'un bouton sont remplies ; sans condition, il est toujours montré. */
@@ -131,6 +160,8 @@ public class MenuManager {
             boolean oui = switch (condition.strip().toLowerCase(Locale.ROOT)) {
                 case "online" -> target.getPlayer() != null && viewer.canSee(target.getPlayer());
                 case "other" -> !viewer.getUniqueId().equals(target.getUniqueId());
+                case "ignored" -> Boolean.TRUE.equals(Ignores.ignore(viewer.getUniqueId(), target.getUniqueId()));
+                case "not_ignored" -> Boolean.FALSE.equals(Ignores.ignore(viewer.getUniqueId(), target.getUniqueId()));
                 default -> Condition.vraie(parse(viewer, target, condition));
             };
             if (!oui) {
@@ -185,6 +216,8 @@ public class MenuManager {
             });
         } else if (command.startsWith("[console] ")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.substring(10));
+        } else if (command.equalsIgnoreCase("[refresh-ignore]")) {
+            refreshAfterIgnore(viewer, target);
         } else if (command.equalsIgnoreCase("[close]")) {
             viewer.closeInventory();
         } else if (command.toLowerCase().startsWith("[sound] ")) {
