@@ -200,20 +200,26 @@ public class MenuManager {
         }
     }
 
+    /**
+     * Le joueur tape la commande au tick suivant, comme au clavier : ce qui la lui refuserait (combat, mini-jeu, délai) la refuse
+     * aussi depuis le menu.
+     */
+    private void type(Player viewer, String command) {
+        // chat() déconnecte un joueur qui envoie un § ou un caractère de contrôle, et un placeholder peut en contenir
+        String typed = command.replaceAll("§.|[\\p{Cntrl}§]", "");
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (Bukkit.getPlayer(viewer.getUniqueId()) == viewer) {
+                viewer.chat(typed.startsWith("/") ? typed : "/" + typed);
+            }
+        });
+    }
+
     // Méthode pour exécuter les commandes (utilisée aussi par le Listener)
     public void executeCommand(Player viewer, OfflinePlayer target, String command) {
         command = parse(viewer, target, command);
 
-        if (command.startsWith("[player] ")) {
-            viewer.performCommand(command.substring(9));
-        } else if (command.startsWith("[type] ")) {
-            // Comme si le joueur la tapait : les plugins qui lisent les commandes tapées (/is warps, ignore) la voient
-            String typed = command.substring(7).strip();
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (viewer.isOnline()) {
-                    viewer.chat(typed.startsWith("/") ? typed : "/" + typed);
-                }
-            });
+        if (command.startsWith("[player] ") || command.startsWith("[type] ")) {
+            type(viewer, command.substring(command.indexOf(' ') + 1).strip());
         } else if (command.startsWith("[console] ")) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.substring(10));
         } else if (command.equalsIgnoreCase("[refresh-ignore]")) {

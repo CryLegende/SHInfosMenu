@@ -65,7 +65,7 @@ items:
     display_name: '&fInformations de &e%player_name%'
     lore:
       - '&7Grade: %vault_prefix%'
-      - '&7Temps de jeu: &5%jetsantiafkpro_timeplayed_hours_unformatted% heures'
+      - '&7Temps de jeu: &5%shplaytime_heures% heures'
       - '&71ère connexion: &d%player_first_join_date%'
       - '&8(ᴀᴠᴇᴄ %statistic_leave_game% ᴄᴏɴɴᴇxɪᴏɴѕ)'
       - '&7Votes du mois: &b%shvotesreward_votes_monthly%'
@@ -88,11 +88,13 @@ items:
       - ""
       - "&7&o(( &f&oCliquez pour &a&oenvoyer une demande &7&o))"
     # Commandes exécutées lors du clic.
-    # [player] <commande> -> Exécutée par le joueur.
-    # [console] <commande> -> Exécutée par la console.
-    # [close] -> Ferme le menu.
+    # [player] <commande> : le joueur la tape, comme au clavier. Ce qui la lui refuserait (combat, mini-jeu) la refuse ici aussi.
+    # [type] <commande> : la même chose.
+    # [console] <commande> : exécutée par la console.
+    # [sound] <son> [volume] [pitch] : joué au joueur.
+    # [close] : ferme le menu.
     click_commands:
-      - "[player] trade %player_name%"
+      - "[player] echange %player_name%"
       - "[close]"
 
   'invsee_button':
@@ -128,7 +130,7 @@ items:
 
   # Boutons qui agissent sur le joueur. « show_if » : le bouton n'est montré que si toutes les conditions sont remplies.
   # « online » : la cible est connectée et visible ; « other » : ce n'est pas vous ; « valeur > nombre » avec des
-  # placeholders de la cible. « [type] commande » : le joueur la tape, comme au clavier.
+  # placeholders de la cible.
   'tpa_button':
     material: ENDER_PEARL
     slot: 20
